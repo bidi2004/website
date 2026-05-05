@@ -1,0 +1,34 @@
+﻿{% extends 'base.html' %}
+
+{% block page_title %}追踪历史{% endblock %}
+
+{% block content %}
+<a href="{% url 'traceability:index' %}" class="btn btn-secondary btn-sm mb-3">返回</a>
+
+<h3 class="mb-3">订单追踪：{{ order.order_number }}</h3>
+
+<div class="card mb-4">
+    <div class="card-body">
+        {% for item in history %}
+        <div class="mb-3 pb-2 border-bottom">
+            <div class="d-flex justify-content-between">
+                <strong>{{ item.event }}</strong>
+                <small class="text-muted">{{ item.time }}</small>
+            </div>
+            <div><strong>地点：</strong>{{ item.location }}</div>
+            <div class="text-muted">{{ item.remark }}</div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <p><strong>客户：</strong>{{ order.customer.username }}</p>
+        <p><strong>发货地址：</strong>{{ order.sender_address }}</p>
+        <p><strong>收货地址：</strong>{{ order.receiver_address }}</p>
+        <p><strong>状态：</strong>{{ order.get_status_display }}</p>
+        <p><strong>追踪码：</strong><code>{{ order.tracking_code }}</code></p>
+    </div>
+</div>
+{% endblock %}

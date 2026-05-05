@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>冷链运输管理系统</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-base: #07080b;
+            --bg-surface: #10121a;
+            --bg-surface-hover: #171a26;
+            --bg-panel: rgba(16, 18, 26, 0.78);
+            --neon-cyan: #00f0ff;
+            --success-green: #00ff88;
+            --text-primary: #e2e8f0;
+            --text-secondary: #8b9bb4;
+            --text-muted: #4f5b70;
+            --border-subtle: rgba(139, 155, 180, 0.15);
+            --shadow-main: 0 10px 40px rgba(0, 0, 0, 0.45);
+        }
+
+        body.light-mode {
+            --bg-base: #edf1f6;
+            --bg-surface: #ffffff;
+            --bg-surface-hover: #eaf1ff;
+            --bg-panel: rgba(255, 255, 255, 0.92);
+            --text-primary: #111827;
+            --text-secondary: #334155;
+            --text-muted: #64748b;
+            --border-subtle: rgba(30, 41, 59, 0.15);
+            --shadow-main: 0 10px 28px rgba(15, 23, 42, 0.15);
+        }
+
+        * { box-sizing: border-box; }
+        html, body { height: 100%; }
+        body {
+            margin: 0;
+            background: var(--bg-base);
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        .sidebar {
+            position: fixed;
+            left: 20px;
+            top: 20px;
+            bottom: 20px;
+            width: 260px;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            box-shadow: var(--shadow-main);
+            backdrop-filter: blur(10px);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand-zone {
+            padding: 34px 26px;
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            gap: 14px;
+            align-items: center;
+        }
+
+        .brand-zone h2 { margin: 0; font-size: 1.2rem; font-weight: 800; letter-spacing: 1px; }
+        .brand-zone span { font-size: 0.75rem; color: var(--neon-cyan); }
+
+        .brand-icon {
+            font-size: 1.7rem;
+            color: var(--neon-cyan);
+            text-shadow: 0 0 12px var(--neon-cyan);
+        }
+
+        .nav-menu {
+            list-style: none;
+            margin: 0;
+            padding: 18px 12px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .nav-menu li { margin: 6px 0; }
+
+        .nav-menu a {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            color: var(--text-secondary);
+            padding: 12px 16px;
+            border-radius: 10px;
+            border: 1px solid transparent;
+            transition: all 0.2s ease;
+            font-weight: 600;
+        }
+        .nav-menu a i { width: 22px; margin-right: 10px; }
+        .nav-menu a:hover {
+            background: var(--bg-surface-hover);
+            color: var(--text-primary);
+            border-color: var(--border-subtle);
+        }
+        .nav-menu a.active {
+            color: #fff;
+            border-color: rgba(0, 240, 255, 0.4);
+            background: linear-gradient(90deg, rgba(0, 240, 255, 0.25), rgba(0, 240, 255, 0.03));
+            box-shadow: inset 0 0 24px rgba(0, 240, 255, 0.18);
+        }
+        body.light-mode .nav-menu a.active {
+            color: #083344;
+            background: linear-gradient(90deg, rgba(0, 240, 255, 0.2), rgba(0, 240, 255, 0.02));
+        }
+
+        .workspace {
+            margin-left: 300px;
+            min-height: 100vh;
+            padding: 20px 30px 35px 0;
+        }
+
+        .hud-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border-subtle);
+            padding-bottom: 16px;
+            margin-bottom: 20px;
+        }
+
+        .hud-title {
+            margin: 0;
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .header-tools {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .theme-toggle {
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            background: var(--bg-surface);
+            width: 40px;
+            height: 40px;
+            border-radius: 999px;
+        }
+
+        .user-module {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 999px;
+            padding: 7px 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success-green);
+            box-shadow: 0 0 8px var(--success-green);
+        }
+
+        .user-module .btn {
+            padding: 0;
+            border: none;
+            color: var(--text-primary);
+            font-weight: 700;
+        }
+        .dropdown-menu {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+        }
+        .dropdown-item { color: var(--text-secondary); }
+        .dropdown-item:hover { background: var(--bg-surface-hover); color: var(--text-primary); }
+
+        .stage { color: var(--text-primary); }
+        .card {
+            background: var(--bg-surface) !important;
+            border-color: var(--border-subtle) !important;
+            color: var(--text-primary) !important;
+        }
+        .table { color: var(--text-secondary); }
+        .table > :not(caption) > * > * {
+            background-color: transparent !important;
+            color: var(--text-primary);
+            border-bottom-color: var(--border-subtle);
+        }
+
+        .form-control, .form-select {
+            background-color: var(--bg-surface) !important;
+            color: var(--text-primary) !important;
+            border-color: var(--border-subtle) !important;
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="brand-zone">
+            <i class="fas fa-fingerprint brand-icon"></i>
+            <div>
+                <h2>COLDSYNC</h2>
+                <span>NEXUS TERMINAL v2.0</span>
+            </div>
+        </div>
+        <ul class="nav-menu">
+            <li><a href="{% url 'dashboard' %}" class="{% if request.path == '/' %}active{% endif %}"><i class="fas fa-microchip"></i><span>主控枢纽</span></a></li>
+            {% if current_user_role == 'admin' or current_user_role == 'dispatcher' or current_user_role == 'driver' or current_user_role == 'customer' %}
+            <li><a href="{% url 'order_list' %}" class="{% if '/orders/' in request.path %}active{% endif %}"><i class="fas fa-network-wired"></i><span>任务路由</span></a></li>
+            {% endif %}
+            {% if current_user_role == 'admin' or current_user_role == 'dispatcher' or current_user_role == 'driver' %}
+            <li><a href="{% url 'vehicle_list' %}" class="{% if '/vehicle/' in request.path %}active{% endif %}"><i class="fas fa-space-shuttle"></i><span>运输舰队</span></a></li>
+            {% endif %}
+            {% if current_user_role == 'admin' or current_user_role == 'dispatcher' or current_user_role == 'customer' %}
+            <li><a href="{% url 'cargo:list' %}" class="{% if '/cargo/' in request.path %}active{% endif %}"><i class="fas fa-cubes"></i><span>货物单元</span></a></li>
+            {% endif %}
+            {% if current_user_role == 'admin' or current_user_role == 'dispatcher' or current_user_role == 'driver' %}
+            <li><a href="{% url 'monitor:temperature' %}" class="{% if '/monitor/temperature/' in request.path or '/monitor/alarm/' in request.path %}active{% endif %}"><i class="fas fa-thermometer-half"></i><span>环境阵列</span></a></li>
+            <li><a href="{% url 'monitor:location' %}" class="{% if '/monitor/location/' in request.path %}active{% endif %}"><i class="fas fa-satellite-dish"></i><span>地理追踪</span></a></li>
+            {% endif %}
+            {% if current_user_role == 'admin' or current_user_role == 'dispatcher' %}
+            <li><a href="{% url 'routing:plan' %}" class="{% if '/routing/' in request.path %}active{% endif %}"><i class="fas fa-route"></i><span>路径规划</span></a></li>
+            {% endif %}
+            <li><a href="{% url 'notification_list' %}" class="{% if '/orders/notifications/' in request.path %}active{% endif %}"><i class="fas fa-bell"></i><span>通知</span></a></li>
+            <li><a href="{% url 'traceability:index' %}" class="{% if '/traceability/' in request.path %}active{% endif %}"><i class="fas fa-project-diagram"></i><span>溯源矩阵</span></a></li>
+            {% if current_user_role == 'admin' or current_user_role == 'dispatcher' %}
+            <li><a href="{% url 'analytics:dashboard' %}" class="{% if '/analytics/' in request.path %}active{% endif %}"><i class="fas fa-chart-pie"></i><span>情报分析</span></a></li>
+            {% endif %}
+            {% if current_user_role == 'admin' %}
+            <li><a href="/admin-panel/" class="{% if '/admin-panel/' in request.path %}active{% endif %}"><i class="fas fa-terminal"></i><span>内核管理</span></a></li>
+            {% endif %}
+        </ul>
+    </aside>
+
+    <main class="workspace">
+        <header class="hud-header">
+            <h1 class="hud-title">{% block page_title %}SYSTEM NEXUS{% endblock %}</h1>
+            <div class="header-tools">
+                <button id="themeToggle" class="theme-toggle" type="button" title="切换明暗主题">
+                    <i id="themeIcon" class="fas fa-moon"></i>
+                </button>
+                <div class="user-module dropdown">
+                    <div class="status-dot"></div>
+                    <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-user-astronaut"></i> OP. {{ user.username|default:'GUEST'|upper }}
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="{% url 'profile' %}"><i class="fas fa-id-card"></i> 身份认证</a></li>
+                        <li><a class="dropdown-item" href="{% url 'notification_list' %}"><i class="fas fa-bell"></i> 消息通知</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-danger" href="{% url 'logout' %}"><i class="fas fa-power-off"></i> 断开连接</a></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <section class="stage">
+            {% block content %}{% endblock %}
+        </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        (function() {
+            const key = "coldchain-theme";
+            const body = document.body;
+            const icon = document.getElementById("themeIcon");
+            const btn = document.getElementById("themeToggle");
+
+            function apply(mode) {
+                if (mode === "light") {
+                    body.classList.add("light-mode");
+                    icon.className = "fas fa-sun";
+                } else {
+                    body.classList.remove("light-mode");
+                    icon.className = "fas fa-moon";
+                }
+            }
+
+            apply(localStorage.getItem(key) || "dark");
+            btn.addEventListener("click", function() {
+                const next = body.classList.contains("light-mode") ? "dark" : "light";
+                localStorage.setItem(key, next);
+                apply(next);
+            });
+        })();
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

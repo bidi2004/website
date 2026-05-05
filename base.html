@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>冷链运输管理系统</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css?v=5.3.0" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css?v=6.4.0" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            background-color: #f8f9fa;
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 250px;
+            padding: 30px 0;
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar .brand {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            padding: 0 20px;
+        }
+
+        .sidebar .brand h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .sidebar .brand p {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        .sidebar .nav-menu {
+            list-style: none;
+        }
+
+        .sidebar .nav-menu li {
+            margin: 0;
+        }
+
+        .sidebar .nav-menu a {
+            display: flex;
+            align-items: center;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            padding: 15px 25px;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar .nav-menu a:hover,
+        .sidebar .nav-menu a.active {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-left-color: #ffc107;
+        }
+
+        .sidebar .nav-menu i {
+            width: 30px;
+            text-align: center;
+            margin-right: 15px;
+        }
+
+        /* Main Content Area */
+        .main-content {
+            margin-left: 250px;
+            padding: 30px;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            color: #333;
+            margin: 0;
+        }
+
+        .header .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .content-container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Card Styling */
+        .card {
+            border: none;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+            transform: translateY(-2px);
+        }
+
+        /* Table Styling */
+        .table {
+            margin-bottom: 0;
+        }
+
+        .table thead {
+            background-color: #f8f9fa;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        .table thead th {
+            font-weight: 600;
+            color: #495057;
+            padding: 15px;
+        }
+
+        .table tbody td {
+            padding: 15px;
+            vertical-align: middle;
+        }
+
+        /* Badge Styling */
+        .badge-status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+
+        .badge-status.idle {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .badge-status.transit {
+            background-color: #cce5ff;
+            color: #004085;
+        }
+
+        .badge-status.delivered {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        /* Button Styling */
+        .btn-custom {
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Bootstrap Button Fallback Styles */
+        .btn {
+            display: inline-block;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            text-decoration: none !important;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            opacity: 0.9;
+        }
+
+        .btn-primary {
+            background-color: #0d6efd !important;
+            color: white !important;
+        }
+
+        .btn-secondary {
+            background-color: #6c757d !important;
+            color: white !important;
+        }
+
+        .btn-success {
+            background-color: #198754 !important;
+            color: white !important;
+        }
+
+        .btn-danger {
+            background-color: #dc3545 !important;
+            color: white !important;
+        }
+
+        .btn-warning {
+            background-color: #ffc107 !important;
+            color: #333 !important;
+        }
+
+        .btn-info {
+            background-color: #0dcaf0 !important;
+            color: #333 !important;
+        }
+
+        .btn-outline-primary {
+            background-color: transparent !important;
+            border: 2px solid #0d6efd !important;
+            color: #0d6efd !important;
+        }
+
+        .btn-outline-primary:hover {
+            background-color: #0d6efd !important;
+            color: white !important;
+        }
+
+        .btn-outline-danger {
+            background-color: transparent !important;
+            border: 2px solid #dc3545 !important;
+            color: #dc3545 !important;
+        }
+
+        .btn-outline-danger:hover {
+            background-color: #dc3545 !important;
+            color: white !important;
+        }
+
+        .btn-sm {
+            padding: 6px 12px !important;
+            font-size: 0.875rem !important;
+        }
+
+        .btn-lg {
+            padding: 12px 24px !important;
+            font-size: 1.125rem !important;
+        }
+
+        .w-100 {
+            width: 100% !important;
+        }
+
+        .mb-2 {
+            margin-bottom: 0.5rem !important;
+        }
+
+        .mb-3 {
+            margin-bottom: 1rem !important;
+        }
+
+        .me-2 {
+            margin-right: 0.5rem !important;
+        }
+
+        .btn-link {
+            background-color: transparent !important;
+            color: #0d6efd !important;
+        }
+
+        .btn-link:hover {
+            text-decoration: underline !important;
+        }
+
+        .btn-login,
+        .btn-register {
+            width: 100%;
+            padding: 12px 20px !important;
+            background-color: #0d6efd !important;
+            color: white !important;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-login:hover,
+        .btn-register:hover {
+            background-color: #0a58ca !important;
+            transform: translateY(-2px);
+        }
+
+        .btn-close {
+            background-color: transparent;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            opacity: 0.7;
+            width: 1.5rem;
+            height: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-close:hover {
+            opacity: 1;
+        }
+
+        /* Form Styling */
+        .form-control, .form-select {
+            border-radius: 6px;
+            border: 1px solid #dee2e6;
+            padding: 10px 15px;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                margin-bottom: 20px;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .header {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+        <div class="brand">
+            <h2><i class="fas fa-snowflake"></i></h2>
+            <h2>冷链系统</h2>
+            <p>运输管理平台</p>
+        </div>
+        <ul class="nav-menu">
+            <li>
+                <a href="{% url 'dashboard' %}" class="{% if 'dashboard' in request.path or request.path == '/' %}active{% endif %}">
+                    <i class="fas fa-chart-line"></i>
+                    <span>仪表板</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'order_list' %}" class="{% if 'orders' in request.path %}active{% endif %}">
+                    <i class="fas fa-file-alt"></i>
+                    <span>订单管理</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'vehicle_list' %}" class="{% if 'vehicle' in request.path %}active{% endif %}">
+                    <i class="fas fa-truck"></i>
+                    <span>车辆管理</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'cargo:list' %}" class="{% if 'cargo' in request.path %}active{% endif %}">
+                    <i class="fas fa-box"></i>
+                    <span>货物管理</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'monitor:temperature' %}" class="{% if 'monitor' in request.path %}active{% endif %}">
+                    <i class="fas fa-temperature-low"></i>
+                    <span>温控监控</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'monitor:location' %}" class="{% if 'location' in request.path %}active{% endif %}">
+                    <i class="fas fa-map-location-dot"></i>
+                    <span>位置追踪</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'traceability:index' %}" class="{% if 'traceability' in request.path %}active{% endif %}">
+                    <i class="fas fa-link"></i>
+                    <span>溯源管理</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'analytics:dashboard' %}" class="{% if 'analytics' in request.path %}active{% endif %}">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>数据分析</span>
+                </a>
+            </li>
+            <li>
+                <a href="/admin/" class="{% if 'admin' in request.path %}active{% endif %}">
+                    <i class="fas fa-cog"></i>
+                    <span>后台管理</span>
+                </a>
+            </li>
+        </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="header">
+            <h1>{% block page_title %}冷链运输管理系统{% endblock %}</h1>
+            <div class="user-info">
+                <div class="dropdown">
+                    <button class="btn btn-link dropdown-toggle" type="button" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false" style="color: #666; text-decoration: none;">
+                        <i class="fas fa-user-circle"></i> {{ user.first_name|default:user.username|default:'访客' }}
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                        <li><a class="dropdown-item" href="{% url 'profile' %}"><i class="fas fa-user"></i> 个人资料</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-danger" href="{% url 'logout' %}"><i class="fas fa-sign-out-alt"></i> 登出</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="content-container">
+            {% block content %}
+            {% endblock %}
+        </div>
+    </main>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

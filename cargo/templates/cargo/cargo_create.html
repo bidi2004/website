@@ -1,0 +1,55 @@
+﻿{% extends 'base.html' %}
+
+{% block page_title %}新增货物{% endblock %}
+
+{% block content %}
+<div class="mb-4"><h2><i class="fas fa-plus-circle"></i> 新增货物</h2></div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label class="form-label" for="name">货物名称 *</label>
+                <input type="text" class="form-control" id="name" name="name" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="cargo_type">货物类型 *</label>
+                <input type="text" class="form-control" id="cargo_type" name="cargo_type" required>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label" for="weight">重量(kg) *</label>
+                    <input type="number" class="form-control" id="weight" name="weight" step="0.01" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label" for="volume">体积(m³)</label>
+                    <input type="number" class="form-control" id="volume" name="volume" step="0.01">
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label" for="req_temp_min">最低温度(°C) *</label>
+                    <input type="number" class="form-control" id="req_temp_min" name="req_temp_min" step="0.1" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label" for="req_temp_max">最高温度(°C) *</label>
+                    <input type="number" class="form-control" id="req_temp_max" name="req_temp_max" step="0.1" required>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="shelf_life_days">保质期(天)</label>
+                <input type="number" class="form-control" id="shelf_life_days" name="shelf_life_days" min="0" value="0">
+            </div>
+
+            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> 保存货物</button>
+            <a href="{% url 'cargo:list' %}" class="btn btn-secondary">取消</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

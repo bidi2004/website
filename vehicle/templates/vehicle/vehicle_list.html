@@ -1,0 +1,91 @@
+﻿{% extends "base.html" %}
+
+{% block page_title %}车辆管理{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-truck"></i> 车辆列表</h2>
+    {% if current_user_role == 'admin' or current_user_role == 'dispatcher' %}
+    <a href="{% url 'vehicle_create' %}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> 新增车辆
+    </a>
+    {% endif %}
+</div>
+
+{% if vehicles %}
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th>车牌号</th>
+                <th>司机</th>
+                <th>调度员</th>
+                <th>车辆类型</th>
+                <th>载重量(吨)</th>
+                <th>状态</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for v in vehicles %}
+            <tr>
+                <td><strong>{{ v.plate_number }}</strong></td>
+                <td>
+                    {% if v.driver %}
+                        {{ v.driver.get_full_name|default:v.driver.username }}
+                    {% else %}
+                        未绑定
+                    {% endif %}
+                </td>
+                <td>
+                    {% if v.dispatcher %}
+                        {{ v.dispatcher.get_full_name|default:v.dispatcher.username }}
+                    {% else %}
+                        未绑定
+                    {% endif %}
+                </td>
+                <td>
+                    {% if v.vehicle_type == 'reefer' %}
+                        冷藏车
+                    {% elif v.vehicle_type == 'truck' %}
+                        货车
+                    {% else %}
+                        面包车
+                    {% endif %}
+                </td>
+                <td>{{ v.capacity|floatformat:1 }}</td>
+                <td>
+                    {% if v.status == 'idle' %}
+                        <span class="badge bg-success">空闲</span>
+                    {% elif v.status == 'transporting' %}
+                        <span class="badge bg-warning text-dark">运输中</span>
+                    {% elif v.status == 'maintenance' %}
+                        <span class="badge bg-secondary">维护中</span>
+                    {% else %}
+                        <span class="badge bg-secondary">{{ v.status }}</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{% url 'vehicle_detail' v.pk %}" class="btn btn-sm btn-info" title="查看">
+                        <i class="fas fa-eye"></i>
+                    </a>
+                    {% if current_user_role == 'admin' or current_user_role == 'dispatcher' %}
+                    <a href="{% url 'vehicle_edit' v.pk %}" class="btn btn-sm btn-warning" title="编辑">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                    <a href="{% url 'vehicle_delete' v.pk %}" class="btn btn-sm btn-danger" title="删除">
+                        <i class="fas fa-trash"></i>
+                    </a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="alert alert-info" role="alert">
+    <i class="fas fa-info-circle"></i> 暂无车辆记录，请先新增车辆。
+</div>
+{% endif %}
+{% endblock %}

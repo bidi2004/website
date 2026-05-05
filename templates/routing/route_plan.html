@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block page_title %}路径规划{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-6">
+        <h3 class="mb-3">路径规划</h3>
+        <form method="post" class="card p-3 mb-3">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label class="form-label">起点</label>
+                <input type="text" class="form-control" name="origin" value="{{ origin }}" placeholder="例如：上海" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">终点</label>
+                <input type="text" class="form-control" name="destination" value="{{ destination }}" placeholder="例如：烟台" required>
+            </div>
+            <button type="submit" class="btn btn-primary">计算路径</button>
+        </form>
+    </div>
+
+    <div class="col-lg-6">
+        <h3 class="mb-3">地图预览</h3>
+        {% if error_message %}
+            <div class="alert alert-warning">{{ error_message }}</div>
+        {% endif %}
+        <div id="mapError" class="alert alert-warning d-none"></div>
+        <div id="routeMap" style="height: 420px; border-radius: 10px; overflow: hidden;"></div>
+
+        {% if route %}
+            <div class="card mt-3 p-3">
+                <div><strong>距离：</strong>{{ route.distance_km }} km</div>
+                <div><strong>预计时间：</strong>{{ route.duration_min }} 分钟</div>
+                <div class="small text-muted mt-1">服务来源：{{ route.provider }}</div>
+            </div>
+        {% else %}
+            <div class="text-muted mt-2">暂无路径结果</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.css">
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.js"></script>
+<script>
+    const map = L.map('routeMap').setView([31.2304, 121.4737], 5);
+    const mapError = document.getElementById('mapError');
+    const sources = [
+        {
+            url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
+            options: { subdomains: 'abcd', maxZoom: 19, attribution: '&copy; OpenStreetMap contributors &copy; CARTO' }
+        },
+        {
+            url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+            options: { subdomains: 'abc', maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }
+        },
+        {
+            url: 'https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png',
+            options: { subdomains: 'abc', maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }
+        }
+    ];
+
+    let sourceIndex = 0;
+    let currentLayer = null;
+    let tileErrorCount = 0;
+
+    function switchTileSource() {
+        if (currentLayer) {
+            map.removeLayer(currentLayer);
+        }
+        if (sourceIndex >= sources.length) {
+            mapError.textContent = '地图底图服务不可用，请检查网络后重试。';
+            mapError.classList.remove('d-none');
+            return;
+        }
+
+        const src = sources[sourceIndex];
+        currentLayer = L.tileLayer(src.url, src.options).addTo(map);
+        tileErrorCount = 0;
+        currentLayer.on('tileerror', function () {
+            tileErrorCount += 1;
+            if (tileErrorCount >= 8) {
+                sourceIndex += 1;
+                switchTileSource();
+            }
+        });
+    }
+    switchTileSource();
+
+    {% if route and route.geometry %}
+        const routeGeoJson = {{ route.geometry|safe }};
+        const routeLine = L.geoJSON(routeGeoJson, {
+            style: { color: '#22d3ee', weight: 5, opacity: 0.9 }
+        }).addTo(map);
+        map.fitBounds(routeLine.getBounds(), { padding: [20, 20] });
+    {% endif %}
+</script>
+{% endblock %}

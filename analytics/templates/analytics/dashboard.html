@@ -1,0 +1,72 @@
+﻿{% extends 'base.html' %}
+{% load status_filters %}
+
+{% block title %}数据分析{% endblock %}
+{% block page_title %}数据分析仪表板{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h2 class="mb-4"><i class="fas fa-chart-bar"></i> 数据分析仪表板</h2>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-3"><div class="card"><div class="card-body"><h6 class="card-title">订单总数</h6><h3>{{ total_orders }}</h3></div></div></div>
+        <div class="col-md-3"><div class="card"><div class="card-body"><h6 class="card-title">待处理订单</h6><h3>{{ pending_orders }}</h3></div></div></div>
+        <div class="col-md-3"><div class="card"><div class="card-body"><h6 class="card-title">已完成订单</h6><h3>{{ completed_orders }}</h3></div></div></div>
+        <div class="col-md-3"><div class="card"><div class="card-body"><h6 class="card-title">运输车辆</h6><h3>{{ operational_vehicles }}/{{ total_vehicles }}</h3></div></div></div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-3"><div class="card"><div class="card-body"><h6 class="card-title">货物总数</h6><h3>{{ total_cargos }}</h3></div></div></div>
+        <div class="col-md-3"><div class="card"><div class="card-body"><h6 class="card-title">货物重量(kg)</h6><h3>{{ total_quantity }}</h3></div></div></div>
+        <div class="col-md-3"><div class="card"><div class="card-body"><h6 class="card-title">维护车辆</h6><h3>{{ maintenance_vehicles }}</h3></div></div></div>
+        <div class="col-md-3"><div class="card"><div class="card-body"><h6 class="card-title">车辆总数</h6><h3>{{ total_vehicles }}</h3></div></div></div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-light"><h5 class="mb-0">最近7天订单趋势</h5></div>
+                <div class="card-body"><div id="orderTrendChart" style="height: 300px;"></div></div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-light"><h5 class="mb-0">订单状态分布</h5></div>
+                <div class="card-body"><div id="orderStatusChart" style="height: 300px;"></div></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="btn-group" role="group">
+        <a href="{% url 'analytics:orders' %}" class="btn btn-primary"><i class="fas fa-file-alt"></i> 订单分析</a>
+        <a href="{% url 'analytics:vehicles' %}" class="btn btn-primary"><i class="fas fa-truck"></i> 车辆分析</a>
+        <a href="{% url 'analytics:cargos' %}" class="btn btn-primary"><i class="fas fa-box"></i> 货物分析</a>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<script>
+    const trendChart = echarts.init(document.getElementById('orderTrendChart'));
+    trendChart.setOption({
+        tooltip: { trigger: 'axis' },
+        xAxis: { type: 'category', data: {{ days|safe }} },
+        yAxis: { type: 'value' },
+        series: [{ data: {{ orders_count|safe }}, type: 'line', smooth: true, areaStyle: {} }]
+    });
+
+    const statusChart = echarts.init(document.getElementById('orderStatusChart'));
+    const labels = {{ status_labels|safe }};
+    const values = {{ status_values|safe }};
+    statusChart.setOption({
+        tooltip: { trigger: 'item' },
+        legend: { orient: 'vertical', left: 'left' },
+        series: [{ name: '订单数', type: 'pie', radius: '50%', data: labels.map((name, i) => ({ name, value: values[i] })) }]
+    });
+
+    window.addEventListener('resize', function() { trendChart.resize(); statusChart.resize(); });
+</script>
+{% endblock %}

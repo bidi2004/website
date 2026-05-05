@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block title %}报警记录{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h2 class="mb-4"><i class="fas fa-bell"></i> 报警记录</h2>
+        </div>
+    </div>
+
+    <!-- 统计 -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h5 class="card-title">总报警数</h5>
+                    <h3 class="text-danger">{{ total_alarms }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h5 class="card-title">今日报警</h5>
+                    <h3 class="text-warning">{{ today_alarms }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 报警列表 -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">最近报警 (前20条)</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>车辆编号</th>
+                                <th>报警类型</th>
+                                <th>温度值</th>
+                                <th>目标范围</th>
+                                <th>报警时间</th>
+                                <th>状态</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for alarm in alarms %}
+                            <tr>
+                                <td>
+                                    <span class="badge bg-info">{{ alarm.vehicle.plate_number }}</span>
+                                    {% if alarm.is_realtime %}
+                                        <span class="badge bg-success ms-2" title="实时告警">实时</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if alarm.alarm_type == 'temp_high' %}
+                                        <span class="badge bg-danger">温度过高</span>
+                                    {% elif alarm.alarm_type == 'temp_low' %}
+                                        <span class="badge bg-primary">温度过低</span>
+                                    {% else %}
+                                        <span class="badge bg-warning">其他告警</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ alarm.temperature|default:'--' }}°C</td>
+                                <td>{{ alarm.min_temp }}°C ~ {{ alarm.max_temp }}°C</td>
+                                <td>{{ alarm.create_time|date:"Y-m-d H:i:s" }}</td>
+                                <td>
+                                    {% if alarm.resolved %}
+                                        <span class="badge bg-success">已处理</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">待处理</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center text-muted">暂无报警记录</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 快捷链接 -->
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <a href="{% url 'monitor:temperature' %}" style="display: inline-block; padding: 6px 12px; background-color: #0d6efd; color: white; border: none; border-radius: 6px; text-decoration: none; font-weight: 500; font-size: 0.875rem; cursor: pointer;">
+                <i class="fas fa-temperature-low"></i> 返回温控监控
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

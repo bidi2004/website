@@ -1,0 +1,33 @@
+﻿{% extends 'base.html' %}
+
+{% block page_title %}追踪查询{% endblock %}
+
+{% block content %}
+<a href="{% url 'traceability:index' %}" class="btn btn-secondary btn-sm mb-3">返回</a>
+
+<div class="card">
+    <div class="card-header">追踪查询</div>
+    <div class="card-body">
+        <form method="post" class="mb-3">
+            {% csrf_token %}
+            <div class="input-group">
+                <input type="text" class="form-control" name="tracking_code" placeholder="输入订单号或追踪码" required>
+                <button class="btn btn-primary" type="submit">查询</button>
+            </div>
+        </form>
+
+        {% if order %}
+        <div class="alert alert-success mb-0">
+            <p><strong>订单号：</strong>{{ order.order_number }}</p>
+            <p><strong>客户：</strong>{{ order.customer.username }}</p>
+            <p><strong>发货地址：</strong>{{ order.sender_address }}</p>
+            <p><strong>收货地址：</strong>{{ order.receiver_address }}</p>
+            <p><strong>状态：</strong>{{ order.get_status_display }}</p>
+            <a href="{% url 'traceability:history' order.pk %}" class="btn btn-info btn-sm">查看追踪历史</a>
+        </div>
+        {% elif request.method == 'POST' %}
+        <div class="alert alert-warning mb-0">未找到对应订单，请检查输入。</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

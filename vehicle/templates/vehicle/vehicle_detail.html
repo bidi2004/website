@@ -1,0 +1,84 @@
+﻿{% extends "base.html" %}
+
+{% block page_title %}车辆详情{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-truck"></i> 车辆详情</h2>
+    <div>
+        <a href="{% url 'vehicle_edit' vehicle.pk %}" class="btn btn-warning me-2">
+            <i class="fas fa-edit"></i> 编辑
+        </a>
+        <a href="{% url 'vehicle_list' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> 返回
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <h5>车牌号</h5>
+                <p class="fs-5 mb-0"><strong>{{ vehicle.plate_number }}</strong></p>
+            </div>
+            <div class="col-md-6">
+                <h5>绑定司机</h5>
+                <p class="fs-5 mb-0">
+                    {% if vehicle.driver %}
+                        {{ vehicle.driver.get_full_name|default:vehicle.driver.username }}
+                    {% else %}
+                        未绑定
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <h5>绑定调度员</h5>
+                <p class="fs-5 mb-0">
+                    {% if vehicle.dispatcher %}
+                        {{ vehicle.dispatcher.get_full_name|default:vehicle.dispatcher.username }}
+                    {% else %}
+                        未绑定
+                    {% endif %}
+                </p>
+            </div>
+            <div class="col-md-6">
+                <h5>载重量（吨）</h5>
+                <p class="fs-5 mb-0">{{ vehicle.capacity|floatformat:1 }}</p>
+            </div>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <h5>车辆类型</h5>
+                <p class="mb-0">
+                    {% if vehicle.vehicle_type == 'reefer' %}
+                        冷藏车
+                    {% elif vehicle.vehicle_type == 'truck' %}
+                        货车
+                    {% else %}
+                        面包车
+                    {% endif %}
+                </p>
+            </div>
+            <div class="col-md-6">
+                <h5>状态</h5>
+                <p class="mb-0">
+                    {% if vehicle.status == 'idle' %}
+                        <span class="badge bg-success">空闲</span>
+                    {% elif vehicle.status == 'transporting' %}
+                        <span class="badge bg-warning text-dark">运输中</span>
+                    {% elif vehicle.status == 'maintenance' %}
+                        <span class="badge bg-secondary">维护中</span>
+                    {% else %}
+                        <span class="badge bg-secondary">{{ vehicle.status }}</span>
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

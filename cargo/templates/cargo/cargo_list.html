@@ -1,0 +1,53 @@
+﻿{% extends 'base.html' %}
+
+{% block page_title %}货物管理{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-box"></i> 货物列表</h2>
+    {% if current_user_role == 'admin' or current_user_role == 'dispatcher' %}
+    <a href="{% url 'cargo:create' %}" class="btn btn-primary"><i class="fas fa-plus"></i> 新增货物</a>
+    {% endif %}
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+            <thead>
+                <tr>
+                    <th>名称</th>
+                    <th>类型</th>
+                    <th>重量(kg)</th>
+                    <th>体积(m³)</th>
+                    <th>温度范围(°C)</th>
+                    <th>保质期(天)</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cargo in cargos %}
+                <tr>
+                    <td><strong>{{ cargo.name }}</strong></td>
+                    <td>{{ cargo.cargo_type }}</td>
+                    <td>{{ cargo.weight|floatformat:2 }}</td>
+                    <td>{% if cargo.volume %}{{ cargo.volume|floatformat:2 }}{% else %}-{% endif %}</td>
+                    <td>{{ cargo.req_temp_min }} ~ {{ cargo.req_temp_max }}</td>
+                    <td>{{ cargo.shelf_life_days }}</td>
+                    <td>
+                        <a href="{% url 'cargo:detail' cargo.pk %}" class="btn btn-sm btn-info">查看</a>
+                        {% if current_user_role == 'admin' or current_user_role == 'dispatcher' %}
+                        <a href="{% url 'cargo:edit' cargo.pk %}" class="btn btn-sm btn-warning">编辑</a>
+                        <a href="{% url 'cargo:delete' cargo.pk %}" class="btn btn-sm btn-danger">删除</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-4">暂无货物数据</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

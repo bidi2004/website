@@ -1,0 +1,234 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ vehicle.plate_number }} - 温控详情{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <a href="{% url 'monitor:temperature' %}" style="display: inline-block; padding: 6px 12px; background-color: #6c757d; color: white; border: none; border-radius: 6px; text-decoration: none; font-weight: 500; font-size: 0.875rem; cursor: pointer; margin-bottom: 1rem;">
+                <i class="fas fa-arrow-left"></i> 返回温控监控
+            </a>
+            <h2><i class="fas fa-thermometer-half"></i> {{ vehicle.plate_number }} - 温控详情</h2>
+        </div>
+    </div>
+
+    <!-- 基本信息 -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="text-muted">车牌号</h6>
+                    <h4>{{ vehicle.plate_number }}</h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="text-muted">驾驶员</h6>
+                    <h4>{{ vehicle.driver.first_name|default:"未绑定" }}</h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="text-muted">车辆类型</h6>
+                    <h4>
+                        {% if vehicle.vehicle_type == 'reefer' %}
+                            冷藏车
+                        {% elif vehicle.vehicle_type == 'truck' %}
+                            卡车
+                        {% else %}
+                            面包车
+                        {% endif %}
+                    </h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="text-muted">车辆状态</h6>
+                    <h4>
+                        <span class="badge 
+                            {% if vehicle.status == 'transporting' %}bg-success
+                            {% elif vehicle.status == 'maintenance' %}bg-warning
+                            {% else %}bg-secondary
+                            {% endif %}">
+                            {% if vehicle.status == 'transporting' %}运行中{% elif vehicle.status == 'maintenance' %}维护中{% else %}空闲{% endif %}
+                        </span>
+                    </h4>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 实时温度信息 -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">实时温度监控</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h2 class="text-{% if is_alarm %}danger{% else %}success{% endif %}">
+                                    {{ current_temp }}°C
+                                </h2>
+                                <p class="text-muted">当前温度</p>
+                                {% if is_alarm %}
+                                    <span class="badge bg-danger">⚠️ 异常告警</span>
+                                {% else %}
+                                    <span class="badge bg-success">✓ 正常</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h4>{{ target_min }}°C ~ {{ target_max }}°C</h4>
+                                <p class="text-muted">目标温度范围</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h4>{{ humidity }}%</h4>
+                                <p class="text-muted">相对湿度</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h4>运行中</h4>
+                                <p class="text-muted">监控状态</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 24小时温度曲线 -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">24小时温度趋势</h5>
+                </div>
+                <div class="card-body">
+                    <div id="temperatureChart" style="height: 400px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 关联订单 -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">最近关联订单</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>订单号</th>
+                                <th>客户</th>
+                                <th>出发地</th>
+                                <th>目的地</th>
+                                <th>状态</th>
+                                <th>创建时间</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in orders %}
+                            <tr>
+                                <td>{{ order.order_number }}</td>
+                                <td>{{ order.customer }}</td>
+                                <td>{{ order.sender_address }}</td>
+                                <td>{{ order.receiver_address }}</td>
+                                <td>
+                                    <span class="badge 
+                                        {% if order.status == 'pending' %}bg-warning
+                                        {% elif order.status == 'approved' %}bg-info
+                                        {% elif order.status == 'transporting' %}bg-primary
+                                        {% elif order.status == 'delivered' %}bg-success
+                                        {% else %}bg-danger
+                                        {% endif %}">
+                                        {% if order.status == 'pending' %}
+                                            待审核
+                                        {% elif order.status == 'approved' %}
+                                            已批准
+                                        {% elif order.status == 'transporting' %}
+                                            进行中
+                                        {% elif order.status == 'delivered' %}
+                                            已交付
+                                        {% else %}
+                                            {{ order.status }}
+                                        {% endif %}
+                                    </span>
+                                </td>
+                                <td>{{ order.create_time|date:"Y-m-d H:i" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center text-muted">暂无关联订单</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<script>
+    // 初始化温度曲线图
+    var tempChart = echarts.init(document.getElementById('temperatureChart'));
+    var tempOption = {
+        xAxis: {
+            type: 'category',
+            data: {{ hours|safe }}
+        },
+        yAxis: {
+            type: 'value',
+            min: {{ target_min }} - 5,
+            max: {{ target_max }} + 5
+        },
+        series: [{
+            data: {{ temps|safe }},
+            type: 'line',
+            smooth: true,
+            name: '当前温度',
+            itemStyle: {
+                color: '#007BFF'
+            },
+            areaStyle: {
+                color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                    { offset: 0, color: 'rgba(0, 123, 255, 0.3)' },
+                    { offset: 1, color: 'rgba(0, 123, 255, 0.1)' }
+                ])
+            }
+        }],
+        tooltip: {
+            trigger: 'axis'
+        },
+        grid: {
+            left: '5%',
+            right: '5%',
+            bottom: '10%',
+            containLabel: true
+        }
+    };
+    tempChart.setOption(tempOption);
+    window.addEventListener('resize', function() {
+        tempChart.resize();
+    });
+</script>
+{% endblock %}

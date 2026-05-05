@@ -1,0 +1,27 @@
+﻿{% extends "base.html" %}
+
+{% block page_title %}删除车辆{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2><i class="fas fa-trash"></i> 删除车辆</h2>
+</div>
+
+<div class="alert alert-danger">
+    确认删除车辆 <strong>{{ vehicle.plate_number }}</strong>？此操作不可恢复。
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <p><strong>车牌号：</strong>{{ vehicle.plate_number }}</p>
+        <p><strong>司机：</strong>{% if vehicle.driver %}{{ vehicle.driver.get_full_name|default:vehicle.driver.username }}{% else %}未绑定{% endif %}</p>
+        <p><strong>调度员：</strong>{% if vehicle.dispatcher %}{{ vehicle.dispatcher.get_full_name|default:vehicle.dispatcher.username }}{% else %}未绑定{% endif %}</p>
+    </div>
+</div>
+
+<form method="post" class="d-inline">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">确认删除</button>
+</form>
+<a href="{% url 'vehicle_detail' vehicle.pk %}" class="btn btn-secondary">取消</a>
+{% endblock %}

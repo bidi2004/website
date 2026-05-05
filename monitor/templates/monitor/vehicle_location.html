@@ -1,0 +1,204 @@
+﻿{% extends 'base.html' %}
+
+{% block page_title %}车辆位置追踪{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h2 class="mb-4"><i class="fas fa-map-marker-alt"></i> 车辆位置追踪</h2>
+        </div>
+    </div>
+
+    <div class="row" style="height: 70vh;">
+        <div class="col-md-4">
+            <div class="card h-100 d-flex flex-column">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">在线车辆位置 ({{ locations|length }})</h5>
+                </div>
+                <div class="card-body overflow-auto" style="flex: 1;">
+                    <div class="list-group">
+                        {% for location in locations %}
+                        <button type="button"
+                                class="list-group-item list-group-item-action vehicle-item"
+                                data-vehicle-id="{{ location.vehicle.pk }}"
+                                data-lat="{{ location.latitude }}"
+                                data-lng="{{ location.longitude }}">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h6 class="mb-1"><i class="fas fa-truck"></i> {{ location.vehicle.plate_number }}</h6>
+                                    <p class="mb-1 small text-muted">
+                                        车型:
+                                        {% if location.vehicle.vehicle_type == 'reefer' %}冷藏车
+                                        {% elif location.vehicle.vehicle_type == 'truck' %}货车
+                                        {% else %}面包车
+                                        {% endif %}
+                                    </p>
+                                    <p class="mb-0 small"><span class="badge bg-success">{{ location.city }}</span></p>
+                                </div>
+                                <small class="text-muted text-end">
+                                    <div>{{ location.latitude }}</div>
+                                    <div>{{ location.longitude }}</div>
+                                </small>
+                            </div>
+                        </button>
+                        {% empty %}
+                        <div class="text-center text-muted py-4">暂无车辆位置数据</div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="card h-100" style="overflow: hidden;">
+                <div class="card-body p-0 h-100" style="display: flex; flex-direction: column;">
+                    <div id="mapError" class="alert alert-warning m-3 mb-0 d-none"></div>
+                    <div id="vehicleMap" style="width: 100%; min-height: 600px; flex: 1;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <a href="{% url 'monitor:temperature' %}" class="btn btn-primary">
+                <i class="fas fa-temperature-low"></i> 返回温控监控
+            </a>
+        </div>
+    </div>
+</div>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.css" />
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (typeof L === 'undefined') {
+        return;
+    }
+
+    const map = L.map('vehicleMap').setView([31.2304, 121.4737], 6);
+    const mapError = document.getElementById('mapError');
+
+    const tileSources = [
+        {
+            name: 'carto',
+            url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
+            options: {
+                subdomains: 'abcd',
+                maxZoom: 19,
+                attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
+            }
+        },
+        {
+            name: 'osm',
+            url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+            options: {
+                maxZoom: 19,
+                attribution: '&copy; OpenStreetMap contributors'
+            }
+        },
+        {
+            name: 'osm-hot',
+            url: 'https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png',
+            options: {
+                maxZoom: 19,
+                attribution: '&copy; OpenStreetMap contributors'
+            }
+        }
+    ];
+
+    let tileIndex = 0;
+    let currentLayer = null;
+    let tileErrorCount = 0;
+
+    function showTileError(msg) {
+        mapError.textContent = msg;
+        mapError.classList.remove('d-none');
+    }
+
+    function loadTile(index) {
+        if (currentLayer) map.removeLayer(currentLayer);
+        if (index >= tileSources.length) {
+            showTileError('地图瓦片服务不可用（可能被网络/浏览器拦截）。');
+            return;
+        }
+
+        const src = tileSources[index];
+        currentLayer = L.tileLayer(src.url, src.options);
+        currentLayer.addTo(map);
+        tileErrorCount = 0;
+
+        currentLayer.on('tileerror', function () {
+            tileErrorCount += 1;
+            if (tileErrorCount >= 8) {
+                tileIndex += 1;
+                loadTile(tileIndex);
+            }
+        });
+    }
+
+    loadTile(tileIndex);
+
+    const vehicleData = [
+        {% for location in locations %}
+        {
+            id: {{ location.vehicle.pk }},
+            plate: '{{ location.vehicle.plate_number }}',
+            city: '{{ location.city }}',
+            lat: {{ location.latitude }},
+            lng: {{ location.longitude }},
+            type: '{% if location.vehicle.vehicle_type == "reefer" %}冷藏车{% elif location.vehicle.vehicle_type == "truck" %}货车{% else %}面包车{% endif %}'
+        },
+        {% endfor %}
+    ];
+
+    const markers = {};
+
+    vehicleData.forEach(v => {
+        const iconColor = v.type === '冷藏车' ? '#0d6efd' : (v.type === '货车' ? '#dc3545' : '#198754');
+        const icon = L.divIcon({
+            html: `<div style="background:${iconColor};color:#fff;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;">📍</div>`,
+            iconSize: [34, 34],
+            className: 'vehicle-marker'
+        });
+
+        const marker = L.marker([v.lat, v.lng], { icon })
+            .bindPopup(`<strong>${v.plate}</strong><br>类型: ${v.type}<br>城市: ${v.city}<br>坐标: ${v.lat}, ${v.lng}`)
+            .addTo(map);
+
+        markers[v.id] = marker;
+
+        marker.on('click', function () {
+            highlightVehicle(v.id);
+        });
+    });
+
+    function highlightVehicle(vehicleId) {
+        document.querySelectorAll('.vehicle-item').forEach(item => item.classList.remove('active'));
+        document.querySelector(`[data-vehicle-id="${vehicleId}"]`)?.classList.add('active');
+
+        const marker = markers[vehicleId];
+        if (marker) {
+            map.setView(marker.getLatLng(), 10);
+            marker.openPopup();
+        }
+    }
+
+    document.querySelectorAll('.vehicle-item').forEach(item => {
+        item.addEventListener('click', function () {
+            highlightVehicle(parseInt(this.dataset.vehicleId));
+        });
+    });
+
+    if (vehicleData.length > 0) {
+        highlightVehicle(vehicleData[0].id);
+    }
+
+    window.addEventListener('resize', function () {
+        map.invalidateSize();
+    });
+});
+</script>
+{% endblock %}

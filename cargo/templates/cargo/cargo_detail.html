@@ -1,0 +1,24 @@
+﻿{% extends 'base.html' %}
+
+{% block page_title %}货物详情{% endblock %}
+
+{% block content %}
+<a href="{% url 'cargo:list' %}" class="btn btn-secondary btn-sm mb-3">返回列表</a>
+
+<div class="card">
+    <div class="card-header"><h5 class="mb-0">货物详情</h5></div>
+    <div class="card-body">
+        <p><strong>名称：</strong>{{ cargo.name }}</p>
+        <p><strong>类型：</strong>{{ cargo.cargo_type }}</p>
+        <p><strong>重量：</strong>{{ cargo.weight }} kg</p>
+        <p><strong>体积：</strong>{% if cargo.volume %}{{ cargo.volume }} m³{% else %}-{% endif %}</p>
+        <p><strong>温度范围：</strong>{{ cargo.req_temp_min }} ~ {{ cargo.req_temp_max }} °C</p>
+        <p><strong>保质期：</strong>{{ cargo.shelf_life_days }} 天</p>
+    </div>
+</div>
+
+<div class="mt-3">
+    <a href="{% url 'cargo:edit' cargo.pk %}" class="btn btn-warning">编辑</a>
+    <a href="{% url 'cargo:delete' cargo.pk %}" class="btn btn-danger">删除</a>
+</div>
+{% endblock %}

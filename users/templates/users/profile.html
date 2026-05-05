@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block page_title %}个人资料{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header bg-light border-bottom">
+                <h5 class="mb-0">
+                    <i class="fas fa-user"></i> 个人信息
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-sm-3">
+                        <h6 class="mb-0">用户名</h6>
+                    </div>
+                    <div class="col-sm-9">
+                        <p class="text-muted mb-0">{{ user.username }}</p>
+                    </div>
+                </div>
+                <hr>
+                <div class="row mb-3">
+                    <div class="col-sm-3">
+                        <h6 class="mb-0">姓名</h6>
+                    </div>
+                    <div class="col-sm-9">
+                        <p class="text-muted mb-0">{{ user.first_name|default:"未设置" }}</p>
+                    </div>
+                </div>
+                <hr>
+                <div class="row mb-3">
+                    <div class="col-sm-3">
+                        <h6 class="mb-0">邮箱</h6>
+                    </div>
+                    <div class="col-sm-9">
+                        <p class="text-muted mb-0">{{ user.email|default:"未设置" }}</p>
+                    </div>
+                </div>
+                <hr>
+                <div class="row mb-3">
+                    <div class="col-sm-3">
+                        <h6 class="mb-0">账户类型</h6>
+                    </div>
+                    <div class="col-sm-9">
+                        {% if is_superuser %}
+                            <span class="badge bg-danger">超级管理员</span>
+                        {% elif is_admin %}
+                            <span class="badge bg-primary">管理员</span>
+                        {% else %}
+                            <span class="badge bg-secondary">普通用户</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <hr>
+                <div class="row">
+                    <div class="col-sm-3">
+                        <h6 class="mb-0">注册时间</h6>
+                    </div>
+                    <div class="col-sm-9">
+                        <p class="text-muted mb-0">{{ user.date_joined|date:"Y-m-d H:i" }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header bg-light border-bottom">
+                <h5 class="mb-0">
+                    <i class="fas fa-shield-alt"></i> 安全设置
+                </h5>
+            </div>
+            <div class="card-body">
+                <a href="#" class="btn btn-outline-primary btn-sm w-100 mb-2">
+                    <i class="fas fa-key"></i> 修改密码
+                </a>
+                <a href="{% url 'logout' %}" class="btn btn-outline-danger btn-sm w-100">
+                    <i class="fas fa-sign-out-alt"></i> 登出账户
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,53 @@
+﻿{% extends "base.html" %}
+
+{% block page_title %}新增车辆{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2><i class="fas fa-plus-circle"></i> 新增车辆</h2>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label" for="{{ form.plate_number.id_for_label }}">车牌号 *</label>
+                    {{ form.plate_number }}
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label" for="{{ form.vehicle_type.id_for_label }}">车辆类型 *</label>
+                    {{ form.vehicle_type }}
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label" for="{{ form.capacity.id_for_label }}">载重量(吨) *</label>
+                    {{ form.capacity }}
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label" for="{{ form.status.id_for_label }}">状态 *</label>
+                    {{ form.status }}
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label" for="{{ form.driver.id_for_label }}">绑定司机</label>
+                    {{ form.driver }}
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label" for="{{ form.dispatcher.id_for_label }}">绑定调度员</label>
+                    {{ form.dispatcher }}
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> 保存</button>
+            <a href="{% url 'vehicle_list' %}" class="btn btn-secondary">返回</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

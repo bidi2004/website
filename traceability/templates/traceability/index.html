@@ -1,0 +1,49 @@
+﻿{% extends 'base.html' %}
+
+{% block page_title %}溯源管理{% endblock %}
+
+{% block content %}
+<div class="mb-4"><h2><i class="fas fa-link"></i> 溯源管理</h2></div>
+
+<div class="mb-3">
+    <a href="{% url 'traceability:search' %}" class="btn btn-info">追踪查询</a>
+    <a href="{% url 'traceability:report' %}" class="btn btn-warning">溯源报告</a>
+</div>
+
+<div class="card">
+    <div class="card-header">订单列表</div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>订单号</th>
+                    <th>客户</th>
+                    <th>发货地址</th>
+                    <th>收货地址</th>
+                    <th>状态</th>
+                    <th>溯源码</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td>{{ order.order_number }}</td>
+                    <td>{{ order.customer.username }}</td>
+                    <td>{{ order.sender_address }}</td>
+                    <td>{{ order.receiver_address }}</td>
+                    <td><span class="badge bg-info">{{ order.get_status_display }}</span></td>
+                    <td>{% if order.tracking_code %}<code>{{ order.tracking_code }}</code>{% else %}<span class="text-muted">未生成</span>{% endif %}</td>
+                    <td>
+                        <a href="{% url 'traceability:code' order.pk %}" class="btn btn-sm btn-primary">二维码</a>
+                        <a href="{% url 'traceability:history' order.pk %}" class="btn btn-sm btn-secondary">历史</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7" class="text-center text-muted">暂无订单</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

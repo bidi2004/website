@@ -1,0 +1,25 @@
+﻿{% extends 'base.html' %}
+
+{% block page_title %}追踪码{% endblock %}
+
+{% block content %}
+<a href="{% url 'traceability:index' %}" class="btn btn-secondary btn-sm mb-3">返回</a>
+
+<div class="card">
+    <div class="card-header">追踪码 - {{ order.order_number }}</div>
+    <div class="card-body text-center">
+        <p><strong>客户：</strong>{{ order.customer.username }}</p>
+        <p><strong>发货地址：</strong>{{ order.sender_address }}</p>
+        <p><strong>收货地址：</strong>{{ order.receiver_address }}</p>
+        <p><strong>追踪码：</strong><code style="font-size:16px">{{ order.tracking_code }}</code></p>
+
+        {% if qr_code %}
+        <img src="data:image/png;base64,{{ qr_code }}" alt="QR Code" style="max-width:280px; border:1px solid #ddd; padding:8px; background:#fff;" />
+        {% endif %}
+
+        <div class="mt-3">
+            <a href="{% url 'traceability:history' order.pk %}" class="btn btn-info btn-sm">查看追踪历史</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
